@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management</title>
+</head>
+<body>
+    <h1>Student Management System</h1>
+
+    <!-- ID INPUT -->
+    <label>Student ID:</label>
+    <input type="number" id="studentId"  />
+    <br><br>
+
+    <!-- BUTTONS -->
+    <button onclick="getAllStudents()">GET ALL</button>
+    <button onclick="getStudentById()">GET BY ID</button>
+    <button onclick="createStudent()">ADD</button>
+    <button onclick="updateStudent()">UPDATE</button>
+    <button onclick="deleteStudent()">DELETE</button>
+    <button onclick="clearOutput()">CLEAR</button>
+    <br><br>
+
+    <!-- FORM -->
+    <label>Name:</label><br>
+    <input type="text" id="name" /><br>
+    <label>Roll Number:</label><br>
+    <input type="text" id="rollNumber"  /><br>
+    <label>Email:</label><br>
+    <input type="email" id="email"  /><br>
+    <label>Phone:</label><br>
+    <input type="text" id="phone"  /><br>
+    <label>Department:</label><br>
+    <input type="text" id="department" /><br>
+    <label>Year:</label><br>
+    <input type="number" id="year"/><br><br>
+
+    <!-- OUTPUT -->
+    <h3>Output:</h3>
+    <pre id="output">Results will appear here...</pre>
+
+    <script>
+        const BASE_URL = "https://practise-production-9a52.up.railway.app/api/students";
+
+        function showOutput(data) {
+            document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+        }
+
+        function showError(msg) {
+            document.getElementById("output").textContent = "ERROR: " + msg;
+        }
+
+        function clearOutput() {
+            document.getElementById("output").textContent = "Results will appear here...";
+        }
+
+        function getFormData() {
+            return {
+                name: document.getElementById("name").value,
+                rollNumber: document.getElementById("rollNumber").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                department: document.getElementById("department").value,
+                year: parseInt(document.getElementById("year").value)
+            };
+        }
+
+        async function getAllStudents() {
+            try {
+                const res = await fetch(BASE_URL);
+                const data = await res.json();
+                showOutput(data);
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function getStudentById() {
+            const id = document.getElementById("studentId").value;
+            if (!id) { showError("Enter a Student ID"); return; }
+            try {
+                const res = await fetch(`${BASE_URL}/${id}`);
+                const data = await res.json();
+                showOutput(data);
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function createStudent() {
+            try {
+                const res = await fetch(BASE_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(getFormData())
+                });
+                const data = await res.json();
+                showOutput(data);
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function updateStudent() {
+            const id = document.getElementById("studentId").value;
+            if (!id) { showError("Enter a Student ID to update"); return; }
+            try {
+                const res = await fetch(`${BASE_URL}/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(getFormData())
+                });
+                const data = await res.json();
+                showOutput(data);
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function deleteStudent() {
+            const id = document.getElementById("studentId").value;
+            if (!id) { showError("Enter a Student ID to delete"); return; }
+            try {
+                const res = await fetch(`${BASE_URL}/${id}`, { method: "DELETE" });
+                const data = await res.text();
+                showOutput(data);
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+    </script>
+</body>
+</html>
